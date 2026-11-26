@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Управление растениями{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Управление растениями</h1>
+  <a class="btn btn-success" href="{% url 'catalog:plant_add' %}">+ Добавить растение</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ filters.q }}" placeholder="Поиск по названию…"></div>
+  <div class="col-md-4">
+    <select class="form-select" name="category">
+      <option value="">Все категории</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if filters.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button class="btn btn-outline-success">Найти</button>
+    <a class="btn btn-outline-secondary" href="{% url 'catalog:manage' %}">Сбросить</a>
+  </div>
+</form>
+<div class="table-responsive">
+  <table class="table table-hover table-green align-middle bg-white">
+    <thead><tr><th>ID</th><th>Название</th><th>Категория</th><th>Цена</th><th>Остаток</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+    {% for p in plants %}
+      <tr class="{% if p.is_low_stock %}low-stock{% endif %}">
+        <td>{{ p.pk }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.category.name }}</td>
+        <td>{{ p.price }} ₽</td>
+        <td>{{ p.quantity }}{% if p.is_low_stock %} <span class="badge bg-warning text-dark">мало</span>{% endif %}</td>
+        <td>{% if p.is_active %}<span class="badge bg-success">В каталоге</span>{% else %}<span class="badge bg-secondary">Скрыто</span>{% endif %}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-success" href="{% url 'catalog:plant_photos' p.pk %}">Фото ({{ p.images.all|length }})</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'stock:movement_add' %}?plant={{ p.pk }}">Приход/списание</a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'catalog:plant_edit' p.pk %}">Изменить</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'catalog:plant_delete' p.pk %}">Удалить</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="text-center text-muted py-4">Растения не найдены</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include 'catalog/_pagination.html' %}
+{% endblock %}

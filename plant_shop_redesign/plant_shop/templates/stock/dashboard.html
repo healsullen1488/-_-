@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Панель сотрудника{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Панель сотрудника</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="display-6">{{ new_orders }}</div><div class="text-muted">новых заказов</div>
+    <a href="{% url 'orders:manage' %}?status=processing" class="stretched-link"></a></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="display-6">{{ orders_total }}</div><div class="text-muted">всего заказов</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="display-6">{{ plants_total }}</div><div class="text-muted">позиций в каталоге</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="display-6">{{ revenue }} ₽</div><div class="text-muted">выручка (без отмен)</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">⚠️ Критический остаток ({{ low_stock|length }})</h2>
+      {% for p in low_stock %}
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>{{ p.name }}</span>
+          <span><span class="badge bg-warning text-dark">{{ p.quantity }} шт.</span>
+            <a class="btn btn-sm btn-outline-success" href="{% url 'stock:movement_add' %}?plant={{ p.pk }}">Пополнить</a></span>
+        </div>
+      {% empty %}<p class="text-muted mb-0">Все остатки в норме.</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">🏆 Популярные растения</h2>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Растение</th><th>Продано, шт.</th><th>Выручка</th></tr></thead>
+        {% for t in top %}<tr><td>{{ t.plant__name }}</td><td>{{ t.total_qty }}</td><td>{{ t.revenue }} ₽</td></tr>
+        {% empty %}<tr><td colspan="3" class="text-muted">Продаж пока нет.</td></tr>{% endfor %}
+      </table>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Зелёный уголок{% endblock %} — Зелёный уголок</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header class="site-header">
+  <div class="container header-main">
+    <a class="brand" href="{% url 'catalog:list' %}">
+      <span class="brand-mark"><i class="bi bi-flower1"></i></span>
+      <span class="brand-name">Зелёный уголок</span>
+    </a>
+
+    <form class="header-search" action="{% url 'catalog:list' %}" method="get" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Найти растение" aria-label="Поиск по каталогу">
+    </form>
+
+    <div class="header-actions">
+      <a class="h-action" href="{% url 'catalog:favorites' %}" title="Избранное">
+        <i class="bi bi-heart"></i>
+        <span class="h-label">Избранное</span>
+        <span class="h-badge d-none" id="favCount">0</span>
+      </a>
+      {% if user_role == 'customer' or user_role == 'seller' %}
+        <a class="h-action" href="{% url 'orders:cart' %}" title="Корзина">
+          <i class="bi bi-bag"></i>
+          <span class="h-label">Корзина</span>
+          {% if cart_count %}<span class="h-badge">{{ cart_count }}</span>{% endif %}
+        </a>
+      {% endif %}
+      {% if user.is_authenticated %}
+        <a class="h-action" href="{% url 'accounts:cabinet' %}" title="Личный кабинет">
+          <i class="bi bi-person"></i>
+          <span class="h-label">{{ user.first_name|default:user.username }}</span>
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}" class="m-0">{% csrf_token %}
+          <button class="h-action h-btn" type="submit" title="Выйти"><i class="bi bi-box-arrow-right"></i><span class="h-label">Выйти</span></button>
+        </form>
+      {% else %}
+        <a class="h-action" href="{% url 'accounts:login' %}" title="Войти"><i class="bi bi-person"></i><span class="h-label">Войти</span></a>
+        <a class="btn btn-success btn-sm ms-1 d-none d-md-inline-block" href="{% url 'accounts:register' %}">Регистрация</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <nav class="header-nav" aria-label="Основное меню">
+    <div class="container nav-scroll">
+      <a href="{% url 'catalog:list' %}">Все растения</a>
+      <a href="{% url 'catalog:list' %}?pet_safe=1">Безопасные для животных</a>
+      <a href="{% url 'catalog:list' %}?sort=new">Новинки</a>
+      <a href="{% url 'catalog:list' %}?in_stock=1">В наличии</a>
+      {% if user_role == 'customer' %}<a href="{% url 'orders:my_orders' %}">Мои заказы</a>{% endif %}
+      {% if not user.is_authenticated %}<a class="d-md-none" href="{% url 'accounts:register' %}">Регистрация</a>{% endif %}
+    </div>
+  </nav>
+
+  {% if is_staff_role or user_role == 'admin' %}
+  <div class="staff-bar">
+    <div class="container nav-scroll">
+      <span class="staff-title"><i class="bi bi-shield-check"></i> Управление</span>
+      {% if is_staff_role %}
+        <a href="{% url 'stock:dashboard' %}">Панель</a>
+        <a href="{% url 'catalog:manage' %}">Растения</a>
+        <a href="{% url 'stock:movements' %}">Склад</a>
+        <a href="{% url 'orders:manage' %}">Заказы</a>
+        <a href="{% url 'catalog:categories' %}">Категории</a>
+        <a href="{% url 'catalog:suppliers' %}">Поставщики</a>
+      {% endif %}
+      {% if user_role == 'admin' %}
+        <a href="{% url 'accounts:employees' %}">Сотрудники</a>
+        <a href="{% url 'accounts:customers' %}">Клиенты</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</header>
+
+<main class="container my-4 my-lg-5 flex-grow-1">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+    </div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <div class="brand brand-light mb-2"><span class="brand-mark"><i class="bi bi-flower1"></i></span><span class="brand-name">Зелёный уголок</span></div>
+        <p class="mb-0 foot-text">Комнатные, садовые и редкие растения. Подберём по освещению, поливу и безопасности для питомцев.</p>
+      </div>
+      <div class="col-6 col-md-3 offset-md-1">
+        <div class="foot-title">Магазин</div>
+        <ul class="list-unstyled mb-0">
+          <li><a href="{% url 'catalog:list' %}">Каталог</a></li>
+          <li><a href="{% url 'catalog:favorites' %}">Избранное</a></li>
+          <li><a href="{% url 'catalog:list' %}?sort=new">Новинки</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="foot-title">Аккаунт</div>
+        <ul class="list-unstyled mb-0">
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'accounts:cabinet' %}">Личный кабинет</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:login' %}">Войти</a></li>
+            <li><a href="{% url 'accounts:register' %}">Регистрация</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">© Зелёный уголок. Учебный проект.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/gallery.js' %}"></script>
+</body>
+</html>

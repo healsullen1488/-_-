@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Избранное{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="crumbs"><a href="{% url 'catalog:list' %}">Главная</a><span>/</span><span>Избранное</span></nav>
+<h1 class="page-title mb-4">Избранное</h1>
+<div id="favPage" data-has-ids="{% if has_ids %}1{% endif %}"></div>
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-md-4">
+  {% for plant in plants %}
+    <div class="col">{% include 'catalog/_card.html' %}</div>
+  {% empty %}
+    <div class="col-12">
+      <div class="empty-state">
+        <div class="empty-icon">♡</div>
+        <p class="mb-3">Здесь появятся растения, которые вы отметите сердечком в каталоге.</p>
+        <a class="btn btn-success" href="{% url 'catalog:list' %}">Перейти в каталог</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

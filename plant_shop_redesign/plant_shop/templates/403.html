@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Доступ запрещён{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <div class="display-1">🚫</div>
+  <h1 class="h3">Доступ запрещён</h1>
+  <p class="text-muted">У вашей роли нет прав для просмотра этой страницы.</p>
+  <a class="btn btn-success" href="{% url 'catalog:list' %}">Вернуться в каталог</a>
+</div>
+{% endblock %}

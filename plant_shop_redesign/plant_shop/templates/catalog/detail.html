@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}{{ plant.name }}{% endblock %}
+{% block content %}
+{% with urls=plant.gallery_urls %}
+<nav aria-label="breadcrumb" class="crumbs">
+  <a href="{% url 'catalog:list' %}">Каталог</a><span>/</span>
+  <a href="{% url 'catalog:list' %}?category={{ plant.category.pk }}">{{ plant.category.name }}</a><span>/</span>
+  <span>{{ plant.name }}</span>
+</nav>
+<div class="row g-4 g-lg-5">
+  <div class="col-md-6">
+    {% if urls %}
+      <div id="plantCarousel" class="carousel slide detail-gallery" data-bs-ride="false" data-bs-touch="true">
+        <div class="carousel-inner">
+          {% for u in urls %}
+            <div class="carousel-item{% if forloop.first %} active{% endif %}">
+              <img src="{{ u }}" class="d-block w-100 pc-detail-img" alt="{{ plant.name }}, фото {{ forloop.counter }}">
+            </div>
+          {% endfor %}
+        </div>
+        {% if urls|length > 1 %}
+          <button class="carousel-control-prev" type="button" data-bs-target="#plantCarousel" data-bs-slide="prev" aria-label="Назад">
+            <span class="pc-arrow"><i class="bi bi-chevron-left"></i></span></button>
+          <button class="carousel-control-next" type="button" data-bs-target="#plantCarousel" data-bs-slide="next" aria-label="Вперёд">
+            <span class="pc-arrow"><i class="bi bi-chevron-right"></i></span></button>
+        {% endif %}
+      </div>
+      {% if urls|length > 1 %}
+        <div class="d-flex gap-2 mt-3 flex-wrap" id="plantThumbs">
+          {% for u in urls %}
+            <button type="button" class="pc-thumb{% if forloop.first %} active{% endif %}" data-bs-target="#plantCarousel"
+                    data-bs-slide-to="{{ forloop.counter0 }}" aria-label="Фото {{ forloop.counter }}"><img src="{{ u }}" alt=""></button>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if plant.images.all %}
+        <details class="small text-muted mt-3"><summary>Авторы фотографий</summary>
+          {% for img in plant.images.all %}{% if img.credit %}
+            <div>Фото {{ forloop.counter }}: {{ img.credit }}{% if img.source_url %} (<a href="{{ img.source_url }}" target="_blank" rel="noopener">источник</a>){% endif %}</div>
+          {% endif %}{% endfor %}
+        </details>
+      {% endif %}
+    {% else %}
+      <div class="plant-placeholder detail-gallery" style="aspect-ratio:1/1;height:auto;font-size:7rem">🪴</div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-6">
+    <div class="d-flex justify-content-between align-items-start gap-3">
+      <div>
+        <div class="pc-cat">{{ plant.category.name }}</div>
+        <h1 class="page-title mb-1">{{ plant.name }}</h1>
+        {% if plant.latin_name %}<div class="pc-latin fs-6">{{ plant.latin_name }}</div>{% endif %}
+      </div>
+      <button type="button" class="pc-icon pc-icon-static js-fav" data-id="{{ plant.pk }}" title="В избранное" aria-label="В избранное"><i class="bi bi-heart"></i></button>
+    </div>
+
+    <div class="buy-box">
+      <div class="price price-lg">{{ plant.price }} ₽</div>
+      {% if plant.quantity > 0 %}
+        <div class="stock-ok"><i class="bi bi-check-circle"></i> В наличии: {{ plant.quantity }} шт.</div>
+        {% if user_role == 'customer' or user_role == 'seller' %}
+          <form method="post" action="{% url 'orders:cart_add' plant.pk %}" class="buy-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input class="form-control" type="number" name="quantity" value="1" min="1" max="{{ plant.quantity }}" aria-label="Количество">
+            <button class="btn btn-success btn-lg flex-grow-1" type="submit"><i class="bi bi-bag-plus"></i> В корзину</button>
+          </form>
+        {% elif not user.is_authenticated %}
+          <a class="btn btn-outline-success btn-lg" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Войдите, чтобы купить</a>
+        {% endif %}
+      {% else %}
+        <div class="stock-out"><i class="bi bi-x-circle"></i> Нет в наличии</div>
+      {% endif %}
+    </div>
+
+    <p class="detail-desc">{{ plant.description|default:"Описание пока не добавлено." }}</p>
+
+    <dl class="specs">
+      <div><dt>Освещение</dt><dd>{{ plant.get_light_display }}</dd></div>
+      <div><dt>Полив</dt><dd>{{ plant.get_watering_display }}</dd></div>
+      {% if plant.height_cm %}<div><dt>Высота</dt><dd>{{ plant.height_cm }} см</dd></div>{% endif %}
+      <div><dt>Для животных</dt><dd>{% if plant.pet_safe %}безопасно{% else %}может быть токсично{% endif %}</dd></div>
+      {% if plant.supplier %}<div><dt>Поставщик</dt><dd>{{ plant.supplier.name }}</dd></div>{% endif %}
+    </dl>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% with urls=plant.gallery_urls %}
+<article class="pc{% if plant.quantity == 0 %} pc-out{% endif %}">
+  <div class="pc-media"{% if urls|length > 1 %} data-gallery{% endif %}>
+    <a href="{% url 'catalog:detail' plant.pk %}" class="pc-track" aria-label="{{ plant.name }}">
+      {% for u in urls %}<img class="pc-slide{% if forloop.first %} active{% endif %}" src="{{ u }}" alt="{{ plant.name }}, фото {{ forloop.counter }}"{% if not forloop.first %} loading="lazy"{% endif %}>{% empty %}<span class="pc-placeholder">🪴</span>{% endfor %}
+    </a>
+    <div class="pc-flags">
+      {% if plant.quantity == 0 %}<span class="pc-flag pc-flag-out">Нет в наличии</span>
+      {% elif plant.is_low_stock %}<span class="pc-flag pc-flag-low">Осталось {{ plant.quantity }} шт.</span>{% endif %}
+      {% if plant.pet_safe %}<span class="pc-flag pc-flag-pet" title="Безопасно для животных">🐾 Для питомцев</span>{% endif %}
+    </div>
+    <button type="button" class="pc-icon js-fav" data-id="{{ plant.pk }}" title="В избранное" aria-label="В избранное"><i class="bi bi-heart"></i></button>
+    {% if urls|length > 1 %}
+      <div class="pc-bars" aria-hidden="true">{% for u in urls %}<span class="pc-bar{% if forloop.first %} active{% endif %}"></span>{% endfor %}</div>
+    {% endif %}
+  </div>
+
+  <div class="pc-body">
+    <div class="pc-cat">{{ plant.category.name }}</div>
+    <h2 class="pc-title"><a href="{% url 'catalog:detail' plant.pk %}">{{ plant.name }}</a></h2>
+    {% if plant.latin_name %}<div class="pc-latin">{{ plant.latin_name }}</div>{% endif %}
+    <div class="pc-meta"><span><i class="bi bi-brightness-high"></i> {{ plant.get_light_display }}</span><span><i class="bi bi-droplet"></i> {{ plant.get_watering_display }} полив</span></div>
+
+    <div class="pc-buy">
+      <span class="price">{{ plant.price }} ₽</span>
+      {% if plant.quantity > 0 %}
+        {% if user_role == 'customer' or user_role == 'seller' %}
+          <form method="post" action="{% url 'orders:cart_add' plant.pk %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn btn-success btn-sm" type="submit"><i class="bi bi-bag-plus"></i> В корзину</button>
+          </form>
+        {% elif not user.is_authenticated %}
+          <a class="btn btn-outline-success btn-sm" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Купить</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endwith %}

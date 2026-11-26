@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Заказ №{{ order.pk }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <div class="text-center mb-3">
+          <h1 class="h4 mb-0">🌿 ЗЕЛЁНЫЙ УГОЛОК</h1>
+          <div class="text-muted small">Чек заказа №{{ order.pk }}</div>
+        </div>
+        <table class="table table-sm table-borderless w-auto mx-auto">
+          <tr><th class="pe-3">Дата</th><td>{{ order.created_at|date:"d.m.Y H:i" }}</td></tr>
+          <tr><th>Клиент</th><td>{{ order.customer.last_name }} {{ order.customer.first_name }}</td></tr>
+          <tr><th>Телефон</th><td>{{ order.customer.profile.phone|default:"—" }}</td></tr>
+          <tr><th>Адрес</th><td>{{ order.delivery_address }}</td></tr>
+          <tr><th>Продавец</th><td>{{ order.employee.get_full_name|default:"—" }}</td></tr>
+          <tr><th>Оплата</th><td>{{ order.get_payment_method_display }}</td></tr>
+          <tr><th>Статус</th><td><span class="badge bg-success">{{ order.get_status_display }}</span></td></tr>
+        </table>
+        <table class="table">
+          <thead class="table-light"><tr><th>Растение</th><th>Кол-во</th><th>Цена</th><th class="text-end">Сумма</th></tr></thead>
+          <tbody>
+          {% for item in items %}
+            <tr><td>{{ item.plant.name }}</td><td>{{ item.quantity }}</td><td>{{ item.unit_price }} ₽</td><td class="text-end">{{ item.subtotal }} ₽</td></tr>
+          {% endfor %}
+          </tbody>
+          <tfoot><tr><th colspan="3" class="text-end">Итого</th><th class="text-end">{{ order.total }} ₽</th></tr></tfoot>
+        </table>
+        <p class="text-center mb-4">Спасибо за покупку!</p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center no-print">
+          <a class="btn btn-success" href="{% url 'orders:receipt' order.pk %}">Скачать чек (.txt)</a>
+          <button class="btn btn-outline-success" onclick="window.print()">Печать</button>
+          {% if can_cancel %}
+            <form method="post" action="{% url 'orders:cancel' order.pk %}" onsubmit="return confirm('Отменить заказ?');">
+              {% csrf_token %}<button class="btn btn-outline-danger">Отменить заказ</button></form>
+          {% endif %}
+          <a class="btn btn-outline-secondary" href="{% if is_staff_role %}{% url 'orders:manage' %}{% else %}{% url 'orders:my_orders' %}{% endif %}">К списку заказов</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

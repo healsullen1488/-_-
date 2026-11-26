@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Управление сотрудниками{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Управление сотрудниками</h1>
+  <a class="btn btn-success" href="{% url 'accounts:employee_add' %}">+ Добавить</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Поиск по ФИО, должности, телефону…"></div>
+  <div class="col-md-4">
+    <select class="form-select" name="sort" onchange="this.form.submit()">
+      {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button class="btn btn-outline-success">Найти</button>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:employees' %}">Сбросить</a>
+  </div>
+</form>
+<div class="table-responsive">
+  <table class="table table-hover table-green align-middle bg-white">
+    <thead><tr><th>ID</th><th>ФИО</th><th>Должность</th><th>Роль</th><th>Телефон</th><th>Зарплата</th><th></th></tr></thead>
+    <tbody>
+    {% for p in profiles %}
+      <tr>
+        <td>{{ p.user.pk }}</td>
+        <td>{{ p.user.last_name }} {{ p.user.first_name }} {{ p.middle_name }}</td>
+        <td>{{ p.position }}</td>
+        <td>{{ p.get_role_display }}</td>
+        <td>{{ p.phone|default:"—" }}</td>
+        <td>{{ p.salary|default:"—" }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:employee_edit' p.user.pk %}">Изменить</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'accounts:employee_delete' p.user.pk %}">Удалить</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="text-center text-muted py-4">Сотрудники не найдены</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

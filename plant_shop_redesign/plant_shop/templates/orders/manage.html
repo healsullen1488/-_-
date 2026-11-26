@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Управление заказами{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Управление заказами</h1>
+<form class="mb-3" method="get">
+  <select class="form-select w-auto" name="status" onchange="this.form.submit()">
+    <option value="">Все статусы</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+</form>
+<div class="table-responsive">
+  <table class="table table-hover table-green align-middle bg-white">
+    <thead><tr><th>№</th><th>Дата</th><th>Клиент</th><th>Сумма</th><th>Сотрудник</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td><a href="{% url 'orders:detail' o.pk %}">{{ o.pk }}</a></td>
+        <td>{{ o.created_at|date:"d.m.Y H:i" }}</td>
+        <td>{{ o.customer.last_name }} {{ o.customer.first_name }}</td>
+        <td>{{ o.total }} ₽</td>
+        <td>{{ o.employee.get_full_name|default:"—" }}</td>
+        <td>
+          <form method="post" action="{% url 'orders:set_status' o.pk %}" class="d-flex gap-1">
+            {% csrf_token %}
+            <select class="form-select form-select-sm" name="status" {% if o.status == 'cancelled' or o.status == 'delivered' %}disabled{% endif %}>
+              {% for value, label in statuses %}<option value="{{ value }}" {% if o.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            {% if o.status != 'cancelled' and o.status != 'delivered' %}<button class="btn btn-sm btn-success">OK</button>{% endif %}
+          </form>
+        </td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'orders:detail' o.pk %}">Чек</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">Заказов нет</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

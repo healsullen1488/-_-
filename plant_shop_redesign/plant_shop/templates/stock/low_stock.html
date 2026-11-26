@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Критические остатки{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Критические остатки</h1>
+<div class="table-responsive">
+  <table class="table table-hover table-green align-middle bg-white">
+    <thead><tr><th>Растение</th><th>Категория</th><th>Остаток</th><th>Порог</th><th>Поставщик</th><th></th></tr></thead>
+    <tbody>
+    {% for p in plants %}
+      <tr class="low-stock">
+        <td>{{ p.name }}</td><td>{{ p.category.name }}</td><td>{{ p.quantity }}</td><td>{{ p.min_quantity }}</td>
+        <td>{{ p.supplier.name|default:"—" }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-success" href="{% url 'stock:movement_add' %}?plant={{ p.pk }}">Пополнить</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">Все остатки в норме 🌱</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

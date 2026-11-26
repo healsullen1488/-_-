@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Оформление заказа{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Оформление заказа</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include '_form_fields.html' %}
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-secondary" href="{% url 'orders:cart' %}">← Назад</a>
+          <button class="btn btn-success" type="submit">Оформить заказ</button>
+        </div>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h5">Ваш заказ</h2>
+      <ul class="list-group list-group-flush mb-2">
+        {% for item in items %}
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>{{ item.plant.name }} × {{ item.quantity }}</span><span>{{ item.subtotal }} ₽</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="d-flex justify-content-between fs-5 fw-bold"><span>Итого</span><span>{{ total }} ₽</span></div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

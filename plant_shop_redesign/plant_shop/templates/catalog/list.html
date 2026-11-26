@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Каталог растений{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="crumbs"><a href="{% url 'catalog:list' %}">Главная</a><span>/</span><span>Каталог растений</span></nav>
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="page-title mb-1">Каталог растений</h1>
+    <div class="text-muted small">Найдено: {{ paginator.count }}</div>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#filterPanel" aria-controls="filterPanel">
+      <i class="bi bi-sliders"></i> Фильтры
+    </button>
+    <select class="form-select sort-select" name="sort" form="filters" onchange="this.form.submit()" aria-label="Сортировка">
+      <option value="name" {% if filters.sort == 'name' or not filters.sort %}selected{% endif %}>По названию (А–Я)</option>
+      <option value="-name" {% if filters.sort == '-name' %}selected{% endif %}>По названию (Я–А)</option>
+      <option value="price" {% if filters.sort == 'price' %}selected{% endif %}>Сначала дешевле</option>
+      <option value="-price" {% if filters.sort == '-price' %}selected{% endif %}>Сначала дороже</option>
+      <option value="new" {% if filters.sort == 'new' %}selected{% endif %}>Новинки</option>
+    </select>
+  </div>
+</div>
+
+<div class="row g-4 g-xl-5">
+  <div class="col-lg-3">
+    <div class="collapse d-lg-block" id="filterPanel">
+      <form method="get" id="filters" class="filters">
+        <fieldset class="f-group">
+          <legend>Категория</legend>
+          <label class="f-radio"><input type="radio" name="category" value="" {% if not filters.category %}checked{% endif %}><span>Все категории</span></label>
+          {% for c in categories %}
+            <label class="f-radio"><input type="radio" name="category" value="{{ c.pk }}" {% if filters.category == c.pk|stringformat:"s" %}checked{% endif %}><span>{{ c.name }}</span></label>
+          {% endfor %}
+        </fieldset>
+
+        <fieldset class="f-group">
+          <legend>Освещение</legend>
+          <label class="f-radio"><input type="radio" name="light" value="" {% if not filters.light %}checked{% endif %}><span>Любое</span></label>
+          {% for value, label in light_choices %}
+            <label class="f-radio"><input type="radio" name="light" value="{{ value }}" {% if filters.light == value %}checked{% endif %}><span>{{ label }}</span></label>
+          {% endfor %}
+        </fieldset>
+
+        <fieldset class="f-group">
+          <legend>Цена, ₽</legend>
+          <div class="d-flex gap-2">
+            <input class="form-control" type="number" min="0" name="price_min" value="{{ filters.price_min }}" placeholder="от" aria-label="Цена от">
+            <input class="form-control" type="number" min="0" name="price_max" value="{{ filters.price_max }}" placeholder="до" aria-label="Цена до">
+          </div>
+        </fieldset>
+
+        <fieldset class="f-group">
+          <legend>Дополнительно</legend>
+          <label class="f-check"><input type="checkbox" name="pet_safe" value="1" {% if filters.pet_safe == '1' %}checked{% endif %}><span>Безопасно для животных</span></label>
+          <label class="f-check"><input type="checkbox" name="in_stock" value="1" {% if filters.in_stock == '1' %}checked{% endif %}><span>Только в наличии</span></label>
+        </fieldset>
+
+        {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+        <div class="d-grid gap-2">
+          <button class="btn btn-success" type="submit">Показать</button>
+          <a class="btn btn-link text-muted" href="{% url 'catalog:list' %}">Сбросить всё</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-9">
+    <div class="row row-cols-2 row-cols-md-3 g-3 g-md-4">
+      {% for plant in plants %}
+        <div class="col">{% include 'catalog/_card.html' %}</div>
+      {% empty %}
+        <div class="col-12">
+          <div class="empty-state">
+            <div class="empty-icon">🌱</div>
+            <p class="mb-3">По этим условиям растений не нашлось. Попробуйте убрать часть фильтров.</p>
+            <a class="btn btn-success" href="{% url 'catalog:list' %}">Сбросить фильтры</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% include 'catalog/_pagination.html' %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Корзина{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Корзина</h1>
+  {% if items %}
+    <form method="post" action="{% url 'orders:cart_clear' %}">{% csrf_token %}
+      <button class="btn btn-outline-danger btn-sm">Очистить корзину</button></form>
+  {% endif %}
+</div>
+{% if items %}
+  <div class="table-responsive">
+    <table class="table align-middle bg-white">
+      <thead class="table-light"><tr><th>Растение</th><th>Цена</th><th style="width:220px">Количество</th><th>Сумма</th><th></th></tr></thead>
+      <tbody>
+      {% for item in items %}
+        <tr>
+          <td><div class="d-flex align-items-center gap-2">
+            {% if item.plant.cover_url %}<img src="{{ item.plant.cover_url }}" alt="" class="rounded" style="width:56px;height:56px;object-fit:cover">{% else %}<span class="fs-2">🪴</span>{% endif %}
+            <div><a href="{% url 'catalog:detail' item.plant.pk %}">{{ item.plant.name }}</a>
+              <div class="small text-muted">На складе: {{ item.plant.quantity }} шт.</div></div></div></td>
+          <td>{{ item.price }} ₽</td>
+          <td>
+            <form method="post" action="{% url 'orders:cart_update' item.plant.pk %}" class="d-flex gap-1">
+              {% csrf_token %}
+              <input class="form-control form-control-sm" type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.plant.quantity }}">
+              <button class="btn btn-sm btn-outline-success">OK</button>
+            </form>
+          </td>
+          <td class="fw-bold">{{ item.subtotal }} ₽</td>
+          <td>
+            <form method="post" action="{% url 'orders:cart_remove' item.plant.pk %}">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger">Удалить</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="fs-4">Итого: <span class="price">{{ total }} ₽</span></div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="{% url 'catalog:list' %}">Продолжить покупки</a>
+      <a class="btn btn-success" href="{% url 'orders:checkout' %}">Заказать</a>
+    </div>
+  </div>
+{% else %}
+  <div class="text-center py-5">
+    <div class="display-1">🛒</div>
+    <p class="lead text-muted">Корзина пуста</p>
+    <a class="btn btn-success" href="{% url 'catalog:list' %}">Перейти в каталог</a>
+  </div>
+{% endif %}
+{% endblock %}

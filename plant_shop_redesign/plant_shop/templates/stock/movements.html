@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Складской учёт{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Складской учёт</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-warning" href="{% url 'stock:low_stock' %}">Критические остатки</a>
+    <a class="btn btn-success" href="{% url 'stock:movement_add' %}">+ Операция</a>
+  </div>
+</div>
+<form class="mb-3" method="get">
+  <select class="form-select w-auto" name="kind" onchange="this.form.submit()">
+    <option value="">Все операции</option>
+    {% for value, label in kinds %}<option value="{{ value }}" {% if current_kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+</form>
+<div class="table-responsive">
+  <table class="table table-hover table-green align-middle bg-white">
+    <thead><tr><th>Дата</th><th>Операция</th><th>Растение</th><th>Кол-во</th><th>Поставщик</th><th>Сотрудник</th><th>Комментарий</th></tr></thead>
+    <tbody>
+    {% for m in movements %}
+      <tr>
+        <td>{{ m.created_at|date:"d.m.Y H:i" }}</td>
+        <td>{{ m.get_kind_display }}</td>
+        <td>{{ m.plant.name }}</td>
+        <td>{% if m.kind == 'income' or m.kind == 'return' %}+{% else %}−{% endif %}{{ m.quantity }}</td>
+        <td>{{ m.supplier.name|default:"—" }}</td>
+        <td>{{ m.employee.get_full_name|default:"—" }}</td>
+        <td>{{ m.comment|default:"—" }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">Операций нет</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include 'catalog/_pagination.html' %}
+{% endblock %}
